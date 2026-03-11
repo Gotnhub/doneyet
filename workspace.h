@@ -25,7 +25,7 @@ using std::vector;
   "  * Escape - Hide the menu bar.\n"                                        \
   "* m - Move the currently selected task. Note this doesn't work for root " \
   "level tasks yet.\n"                                                       \
-  "  * k/u/Up Arrow - Move selected task up.\n"                              \
+  "  * k/u/Up Arrow - Move selected task up.\n"                               \
   "  * j/d/Down Arrow - Move selected task down.\n"                          \
   "  * Return - Place task at current position.\n"                           \
   "  * Escape - Place task to where it was originally.\n"                    \
@@ -35,6 +35,7 @@ using std::vector;
   "* k - Select previous task.\n"                                            \
   "* Escape - Select no task.\n"                                             \
   "* e - Edit selected task.\n"                                              \
+  "* p - Edit task priority (Low/Medium/High).\n"                             \
   "* d - Delete selected task.\n"                                            \
   "* c - Toggle collapsed state of selected task.\n"                         \
   "* R - Apply the Show Uncompleted Tasks filter.\n"                         \
@@ -116,6 +117,7 @@ class Workspace {
   void AddNote(Task* t);
   void ViewNotes(Task* t);
   void ToggleStatus(Task* t);
+  void EditTaskPriority(Task* t);
 
   // UI Helper Functions
   void HandleMenuInput(const string& input);

@@ -1,0 +1,27 @@
+#!/usr/bin/expect -f
+
+set timeout 5
+
+# 启动程序
+spawn ./doneyet
+
+# 等待程序启动
+sleep 0.5
+
+# 选择第一个项目 (Default Project)
+send -- "\r"
+sleep 0.5
+
+# 现在我们在主界面，按 h 显示帮助来验证程序正常运行
+send -- "h"
+sleep 0.5
+
+# 按 q 退出帮助
+send -- "q"
+sleep 0.3
+
+# 退出程序
+send -- "q"
+sleep 0.5
+
+expect eof
