@@ -38,6 +38,7 @@ class ListItem {
   virtual ListItem* ListParent() = 0;
   virtual void SetListText(const string& text) = 0;
   virtual int ListColor() { return 0; }
+  virtual void EditItem() {}
 
   virtual int Height() { return height_; }
   virtual void SetHeight(int h) { height_ = h; }

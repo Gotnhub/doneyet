@@ -31,6 +31,10 @@ Task* Project::AddTaskNamed(const string& name) {
   return nt;
 }
 
+void Project::AddTask(Task* t) {
+  tasks_.push_back(t);
+}
+
 void Project::Serialize(Serializer* s) {
   // Write a serialization version.
   s->WriteInt64(s->Version());
