@@ -111,6 +111,7 @@ class Workspace {
 
   // UI Actions
   void AddTask(Task* t);
+  void EditTask(Task* t);
   void MoveTask(Task* t);
   void ShowMenuBar(Task* t);
   void AddNote(Task* t);
