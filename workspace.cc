@@ -173,6 +173,9 @@ void Workspace::Run() {
       case 'e':  // Edit selected task
         list_->EditSelectedItem();
         break;
+      case 'p':  // Edit task priority
+        EditTaskPriority(selected_task);
+        break;
       case 'f':  // Filter on string
         RunFind();
         break;
@@ -238,7 +241,7 @@ void Workspace::InitializeLists() {
                         : Constants::kNoteViewSize;
 
   string name = "";
-  ColumnSpec spec("Task:X,N:1,Created:24,Completed:24", false);
+  ColumnSpec spec("Task:X,N:1,Priority:10,Created:24,Completed:24", false);
   list_ = new HierarchicalList(name, info.height, info.width - notes_width, 0,
                                0, spec);
   list_->SetDatasource(project_);
@@ -260,12 +263,30 @@ void Workspace::AddTask(Task* t) {
                               CursesUtils::winheight() / 3);
   if (text.empty()) return;
 
+  // Get the task priority:
+  vector<string> priority_choices;
+  priority_choices.push_back("Low");
+  priority_choices.push_back("Medium");
+  priority_choices.push_back("High");
+  string priority_str = ListChooser::GetChoice(priority_choices);
+  if (priority_str.empty()) return;
+
+  TaskPriority priority = MEDIUM;
+  if (priority_str == "Low") {
+    priority = LOW;
+  } else if (priority_str == "High") {
+    priority = HIGH;
+  }
+
+  Task* new_task = new Task(text, "");
+  new_task->SetPriority(priority);
+
   if (t == NULL) {
     // We add a task to the root level list if no task is selected.
-    project_->AddTaskNamed(text);
+    project_->AddTask(new_task);
   } else {
     // Add the task as a subtask of the selected task.
-    t->AddSubTask(new Task(text, ""));
+    t->AddSubTask(new_task);
   }
   PerformFullListUpdate();
 }
@@ -462,6 +483,27 @@ void Workspace::ToggleStatus(Task* t) {
   }
 }
 
+void Workspace::EditTaskPriority(Task* t) {
+  if (t == NULL) return;
+
+  // Get the task priority:
+  vector<string> priority_choices;
+  priority_choices.push_back("Low");
+  priority_choices.push_back("Medium");
+  priority_choices.push_back("High");
+  string priority_str = ListChooser::GetChoice(priority_choices);
+  if (priority_str.empty()) return;
+
+  TaskPriority priority = MEDIUM;
+  if (priority_str == "Low") {
+    priority = LOW;
+  } else if (priority_str == "High") {
+    priority = HIGH;
+  }
+
+  t->SetPriority(priority);
+}
+
 void Workspace::NewProject() {
   SaveCurrentProject();
   Project* p = CreateNewProject();
@@ -495,7 +537,7 @@ void Workspace::SaveCurrentProject() {
   string filename =
       FileManager::DefaultFileManager()->ProjectDir() + project_->Name();
   Serializer s("", filename);
-  s.SetVersion(NOTES_VERSION);
+  s.SetVersion(TASK_PRIORITY_VERSION);
   project_->Serialize(&s);
   s.CloseAll();
 }

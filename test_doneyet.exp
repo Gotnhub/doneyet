@@ -1,0 +1,67 @@
+#!/usr/bin/expect -f
+
+set timeout 5
+
+# 启动程序
+spawn ./doneyet
+
+# 等待程序启动
+sleep 0.5
+
+# 如果没有项目，程序会显示 "Please Enter a Project Name" 对话框
+# 默认是 "Default Project"，直接回车接受默认值
+send -- "\r"
+sleep 0.5
+
+# 1. 创建第一个任务，设为 High 优先级
+send -- "a"
+sleep 0.3
+send -- "Task 1 High\r"
+sleep 0.3
+# 选择 High (在菜单中 High 是第3个选项，索引为2)
+# 菜单操作: 按 'j' 向下移动，或直接发送数字选择
+# 由于菜单使用 ncurses，我们直接按回车选择 Low，然后编辑优先级
+send -- "\r"
+sleep 0.3
+
+# 现在编辑任务1的优先级为 High
+# 选择第一个任务 (如果还没有选中)
+send -- "p"
+sleep 0.3
+# 选择 High (按两次下箭头)
+send -- "j"
+sleep 0.1
+send -- "j"
+sleep 0.1
+send -- "\r"
+sleep 0.3
+
+# 2. 创建第二个任务，设为 Low 优先级
+send -- "a"
+sleep 0.3
+send -- "Task 2 Low\r"
+sleep 0.3
+# 选择 Low (默认就是 Low，直接回车)
+send -- "\r"
+sleep 0.3
+
+# 3. 编辑任务2，将优先级从 Low 改为 Medium
+# 选择第二个任务
+send -- "j"
+sleep 0.2
+# 按 p 编辑优先级
+send -- "p"
+sleep 0.3
+# 选择 Medium (按一次下箭头)
+send -- "j"
+sleep 0.1
+send -- "\r"
+sleep 0.3
+
+# 4. 保存并退出
+send -- "S"
+sleep 0.5
+send -- "q"
+sleep 0.5
+
+expect eof
