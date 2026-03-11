@@ -5,7 +5,9 @@
 #include <algorithm>
 #include <string>
 
+#include "dialog-box.h"
 #include "file-versions.h"
+#include "list-chooser.h"
 #include "utils.h"
 
 using std::string;
@@ -13,6 +15,7 @@ using std::string;
 Task::Task(const string& title, const string& description)
     : parent_(NULL),
       status_(CREATED),
+      priority_(MEDIUM),
       title_(title),
       description_(description) {
   creation_date_.SetToNow();
@@ -209,6 +212,11 @@ void Task::Serialize(Serializer* s) {
     }
   }
 
+  // Task priority.
+  if (s->Version() >= PRIORITY_VERSION) {
+    s->WriteInt32(static_cast<int32>(priority_));
+  }
+
   // Finally our parent pointer and then we move onto the children.
   s->WriteUint64((uint64)parent_);
   for (int i = 0; i < subtasks_.size(); ++i) {
@@ -240,6 +248,12 @@ void Task::UnSerializeFromSerializer(Serializer* s) {
       status_changes_.push_back(StatusChange(d, status));
     }
   }
+
+  if (s->Version() >= PRIORITY_VERSION) {
+    priority_ = static_cast<TaskPriority>(s->ReadInt32());
+  } else {
+    priority_ = MEDIUM;
+  }
 }
 
 void Task::SetStatus(TaskStatus t) {
@@ -260,6 +274,40 @@ void Task::SetStatus(TaskStatus t) {
 
   // Update the status record for this task.
   status_changes_.push_back(StatusChange(Date(), status_));
+}
+
+void Task::SetPriority(TaskPriority p) {
+  priority_ = p;
+}
+
+void Task::EditItem() {
+  // Edit task title
+  string new_title = DialogBox::RunMultiLine(
+      "Edit Task Title", title_, CursesUtils::winwidth(stdscr) / 3,
+      CursesUtils::winheight(stdscr) / 3);
+  if (!new_title.empty()) {
+    title_ = new_title;
+  }
+
+  // Edit task priority
+  vector<string> priority_choices;
+  priority_choices.push_back("Low");
+  priority_choices.push_back("Medium");
+  priority_choices.push_back("High");
+
+  string priority_str = ListChooser::GetChoiceWithOptions(
+      priority_choices, "Select Priority", COLOR_PAIR(0) | A_REVERSE,
+      COLOR_PAIR(0), -1, -1, true, ">");
+
+  if (!priority_str.empty()) {
+    if (priority_str == "Low") {
+      priority_ = LOW;
+    } else if (priority_str == "Medium") {
+      priority_ = MEDIUM;
+    } else if (priority_str == "High") {
+      priority_ = HIGH;
+    }
+  }
 }
 
 int Task::NumOffspring() {

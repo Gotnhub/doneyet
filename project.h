@@ -28,6 +28,7 @@ class Project : public HierarchicalListDataSource {
 
   string Name() { return name_; }
   Task* AddTaskNamed(const string& name);
+  void AddTask(Task* t);
   void Serialize(Serializer* s);
 
   // A count of every item in the tree.

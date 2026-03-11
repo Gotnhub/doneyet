@@ -488,13 +488,7 @@ void HierarchicalList::EditSelectedItem() {
     return;
   }
 
-  string answer = DialogBox::RunMultiLine(
-      "Please Edit Task", selected_item_->TextForColumn(column_names_[0]),
-      CursesUtils::winwidth(win_) / 3, CursesUtils::winheight(win_) / 3);
-
-  if (!answer.empty()) {
-    selected_item_->SetListText(answer);
-  }
+  selected_item_->EditItem();
   UpdateFlattenedItems();
 }
 
