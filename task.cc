@@ -13,6 +13,7 @@ using std::string;
 Task::Task(const string& title, const string& description)
     : parent_(NULL),
       status_(CREATED),
+      priority_(PRIORITY_MEDIUM),
       title_(title),
       description_(description) {
   creation_date_.SetToNow();
@@ -187,6 +188,10 @@ void Task::Serialize(Serializer* s) {
   s->WriteString(description_);
   s->WriteInt32(static_cast<int32>(status_));
 
+  if (s->Version() >= TASK_PRIORITY_VERSION) {
+    s->WriteInt32(static_cast<int32>(priority_));
+  }
+
   // Various dates.
   creation_date_.Serialize(s);
   start_date_.Serialize(s);
@@ -218,6 +223,10 @@ void Task::Serialize(Serializer* s) {
 
 void Task::UnSerializeFromSerializer(Serializer* s) {
   status_ = static_cast<TaskStatus>(s->ReadInt32());
+
+  if (s->Version() >= TASK_PRIORITY_VERSION) {
+    priority_ = static_cast<TaskPriority>(s->ReadInt32());
+  }
   creation_date_.ReadFromSerializer(s);
   start_date_.ReadFromSerializer(s);
   completion_date_.ReadFromSerializer(s);
@@ -260,6 +269,10 @@ void Task::SetStatus(TaskStatus t) {
 
   // Update the status record for this task.
   status_changes_.push_back(StatusChange(Date(), status_));
+}
+
+void Task::SetPriority(TaskPriority p) {
+  priority_ = p;
 }
 
 int Task::NumOffspring() {
