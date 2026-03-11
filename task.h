@@ -32,6 +32,15 @@ typedef enum TaskStatus_ {
   NUM_STATUSES,
 } TaskStatus;
 
+typedef enum TaskPriority_ {
+  PRIORITY_LOW,
+  PRIORITY_MEDIUM,
+  PRIORITY_HIGH,
+  NUM_PRIORITIES,
+} TaskPriority;
+
+static const char* const kPriorityStrings[] = {"Low", "Medium", "High"};
+
 class Task : public ListItem {
  public:
   Task(const string& title, const string& description);
@@ -69,6 +78,11 @@ class Task : public ListItem {
   TaskStatus Status() { return status_; }
   static TaskStatus StatusWrapper(Task* t) { return t->Status(); }
 
+  void SetPriority(TaskPriority p);
+  TaskPriority Priority() { return priority_; }
+  static TaskPriority PriorityWrapper(Task* t) { return t->Priority(); }
+  string PriorityString() { return kPriorityStrings[priority_]; }
+
   // Serializes this task and all of its children.
   void Serialize(Serializer* s);
 
@@ -94,6 +108,7 @@ class Task : public ListItem {
       return completion_date_.ToString();
     }
     if (c == "N") return (notes_.size() ? "X" : "");
+    if (c == "P") return PriorityString();
     return "UNKNOWN";
   }
   int ListColor();
@@ -110,6 +125,7 @@ class Task : public ListItem {
 
   Task* parent_;
   TaskStatus status_;
+  TaskPriority priority_;
   vector<Task*> subtasks_;
   vector<Task*> filtered_tasks_;
   string title_;
