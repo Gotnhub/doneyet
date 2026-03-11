@@ -13,6 +13,7 @@ using std::string;
 Task::Task(const string& title, const string& description)
     : parent_(NULL),
       status_(CREATED),
+      priority_(MEDIUM),
       title_(title),
       description_(description) {
   creation_date_.SetToNow();
@@ -209,6 +210,11 @@ void Task::Serialize(Serializer* s) {
     }
   }
 
+  // Task priority.
+  if (s->Version() >= TASK_PRIORITY_VERSION) {
+    s->WriteInt32(static_cast<int32>(priority_));
+  }
+
   // Finally our parent pointer and then we move onto the children.
   s->WriteUint64((uint64)parent_);
   for (int i = 0; i < subtasks_.size(); ++i) {
@@ -239,6 +245,25 @@ void Task::UnSerializeFromSerializer(Serializer* s) {
       int status = s->ReadInt32();
       status_changes_.push_back(StatusChange(d, status));
     }
+  }
+
+  if (s->Version() >= TASK_PRIORITY_VERSION) {
+    priority_ = static_cast<TaskPriority>(s->ReadInt32());
+  }
+}
+
+void Task::SetPriority(TaskPriority p) { priority_ = p; }
+
+string Task::PriorityToString(TaskPriority p) {
+  switch (p) {
+    case LOW:
+      return "Low";
+    case MEDIUM:
+      return "Medium";
+    case HIGH:
+      return "High";
+    default:
+      return "Medium";
   }
 }
 
